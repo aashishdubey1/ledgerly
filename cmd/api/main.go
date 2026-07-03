@@ -7,10 +7,18 @@ import (
 	"time"
 
 	"github.com/aashishdubey1/ledgerly/internal/config"
+	"github.com/aashishdubey1/ledgerly/internal/db"
 )
 
 func main(){
 	cfg := config.Load()
+
+
+	pool,err := db.NewDbPool(cfg.DB)
+	if err != nil {
+		log.Fatalf("[FATAL] Database connection failed %v",err)
+	}
+	defer pool.Close()
 
 	mux := http.NewServeMux()
 
@@ -26,9 +34,9 @@ func main(){
 		IdleTimeout: 120 * time.Second,	
 	}
 
-	fmt.Println("server is running")
-	err := server.ListenAndServe()
+	log.Printf("[INFO] Server is running on port %s...", cfg.HTTP.Port)
+	err = server.ListenAndServe()
 	if err != nil {
-		log.Fatal("error while starting the server",err)
+		log.Fatalf("[FATAL] Error while starting the server: %v", err)
 	}
 }
