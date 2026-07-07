@@ -9,7 +9,7 @@ dev:
 
 
 migrate-create:
-	migrate create -ext sql -dir migrations -seq $(name)
+	migrate create -ext sql -dir migrations  $(name)
 
 migrate-up: 
 	migrate -path migrations -database "$(DB_URL)" up
